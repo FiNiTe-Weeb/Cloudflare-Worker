@@ -127,7 +127,7 @@ async function update(env,list){
 	}
 	let pointsArr=[];
 	for(let i=0;i<leaderboard.length;i++){
-		pointsArr.push(leaderboard[i].points);
+		pointsArr.push(list==AREDL?leaderboard[i].total_points:leaderboard[i].points);
 	}
 	console.log(pointsArr.length);
 	await env.rankingsCache.put(list+"-leaderboard",JSON.stringify(leaderboard));

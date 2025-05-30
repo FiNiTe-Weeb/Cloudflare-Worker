@@ -4,7 +4,7 @@ import {appendPromiseArr} from "util.js";
  * limit only prevents loading next page here lol
  */
 export default{
-    pageLoader(afterPage=0,pageLength=200,limit=Infinity){
+    pageLoader(afterPage=0,pageLength=1000,limit=Infinity){
         let url="https://api.aredl.net/api/aredl/leaderboard";
         console.log("loading page "+(afterPage+1));
         let thisRef=this;
@@ -15,11 +15,11 @@ export default{
                 }
                 return resp.json();
             }).then(function(data){
-                if(data.list.length>=pageLength&&limit>pageLength&&data.list[data.list.length-1].points>0&&data.pages>data.page){//probably not last page
-                    let prom=appendPromiseArr(data.list,thisRef.pageLoader(afterPage+1,pageLength,limit-pageLength));
+                if(data.data.length>=pageLength&&limit>pageLength&&data.data[data.data.length-1].total_points>0&&data.pages>data.page){//probably not last page
+                    let prom=appendPromiseArr(data.data,thisRef.pageLoader(afterPage+1,pageLength,limit-pageLength));
                     res(prom);
                 }else{//last page
-                    res(data.list);
+                    res(data.data);
                 }
             }).catch(rej);
         });
