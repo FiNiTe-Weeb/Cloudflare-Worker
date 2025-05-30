@@ -76,15 +76,31 @@ export default {
 	 * @param {ExecutionContext} ctx
 	 */
 	async scheduled(event, env, ctx) {
-		console.log(event.scheduledTime);
-		console.log(event.cron.length);
-		switch (event.cron) {
-			case "*0 0 * * *":
+		console.log("Cron scheduled time: "+event.scheduledTime);
+		console.log("Cron str length: "+event.cron.length);
+		console.log("Cron: "+event.cron);
+		let cronStr=event.cron;
+		let loopLimit=256;
+		while(cronStr[0]==" "){
+			cronStr=cronStr.substring(1);
+			if(loopLimit<=0){break;}
+			loopLimit--;
+		}
+		while(cronStr[cronStr.length-1]==" "){
+			cronStr=cronStr.substring(0,cronStr.length-1);
+			if(loopLimit<=0){break;}
+			loopLimit--;
+		}
+		console.log("cronStr: "+cronStr);
+		switch (cronStr) {
+			case "0 0 * * *":
 				await update(env,POINTERCRATE);
 				break;
-			case "*5 0 * * *":
+			case "5 0 * * *":
 				await update(env,AREDL);
 				break;
+			default:
+				console.warn("scheduled handler cronStr didn't match any case");
 		  }
 	},
 };
