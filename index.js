@@ -10,7 +10,7 @@ import { version } from "react";
 const AREDL="aredl";
 const POINTERCRATE_DEMONLIST="pointercrate_demonlist";
 const POINTERCRATE_RATEDPLUS="pointercrate_ratedplus";
-const allowedLists=["test",POINTERCRATE,"insaneDemonList","lowRefreshRateList",AREDL,"challengeList"];
+const allowedLists=["test",POINTERCRATE_DEMONLIST,POINTERCRATE_RATEDPLUS,"insaneDemonList","lowRefreshRateList",AREDL,"challengeList"];
 const allowedEvents=["initLoad","apiGetPlayer","apiSearchPlayer"];
 const allowedTargets=["score","leaderboard"];
 const JSON_HEADERS=new Headers({
@@ -214,7 +214,7 @@ async function handleRankCache(request,env,ctx,splitPath){
 	let list=splitPath[0];
 	let target=splitPath[1];
 	if(list==undefined||list==""){
-		return badReq("Missing path segment (e.g: /rankcache/pointercrate/score)");
+		return badReq("Missing path segment (e.g: /rankcache/pointercrate_demonlist/score)");
 	}
 	if(allowedLists.indexOf(list)<0){
 		return badReq("Invalid list");
