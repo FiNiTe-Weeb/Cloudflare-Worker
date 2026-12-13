@@ -15,12 +15,24 @@ export default{
                     return Promise.reject(resp);
                 }
                 return resp.json();
-            }).then(function(data){
-                if(data.length>=pageLength&&limit>pageLength&&data[data.length-1].score>0){//probably not last page
-                    let prom=appendPromiseArr(data,thisRef.pageLoader(afterPage+1,pageLength,limit-pageLength));
-                    res(prom);
+            }).then(function(respObj){
+                let thisPageIsNotLastPageOfPeopleWithPoints=respObj.length>=pageLength&&respObj[respObj.length-1].score>0;
+                if(thisPageIsNotLastPageOfPeopleWithPoints&&limit>pageLength){//probably not last page
+                    //this is messy but basically join the data arrays while preserving the last page's fullList property
+                    let appendArrPromise=new Promise(function(res){
+                        thisRef.pageLoader(afterPage+1,pageLength,limit-pageLength).then(function(newArr){
+                            res({
+                                data:respObj.concat(newArr.data),
+                                fullList:newArr.fullList
+                            });
+                        });
+                    });
+                    res(appendArrPromise);
                 }else{//last page
-                    res(data);
+                    res({
+                        data:respObj,
+                        fullList:!thisPageIsNotLastPageOfPeopleWithPoints
+                    });
                 }
             }).catch(rej);
         });

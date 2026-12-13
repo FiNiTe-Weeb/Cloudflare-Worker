@@ -4,8 +4,8 @@ import {appendPromiseArr} from "util.js";
  * limit only prevents loading next page here lol
  */
 export default{
-    pageLoader(afterPage=0,pageLength=1000,limit=Infinity){
-        let url="https://api.aredl.net/api/aredl/leaderboard";
+    pageLoader(afterPage=0,pageLength=100,limit=5000){
+        let url="https://api.aredl.net/v2/api/aredl/leaderboard";
         console.log("loading page "+(afterPage+1));
         let thisRef=this;
         let fetchPromise=new Promise(function(res,rej){//todo: handle error idk
@@ -14,12 +14,25 @@ export default{
                     return Promise.reject(resp);
                 }
                 return resp.json();
-            }).then(function(data){
-                if(data.data.length>=pageLength&&limit>pageLength&&data.data[data.data.length-1].total_points>0&&data.pages>data.page){//probably not last page
-                    let prom=appendPromiseArr(data.data,thisRef.pageLoader(afterPage+1,pageLength,limit-pageLength));
-                    res(prom);
+            }).then(function(respObj){
+                let actualPagelength=respObj.per_page;
+                let thisPageIsNotLastPageOfPeopleWithPoints=respObj.data.length>=actualPagelength&&respObj.data[respObj.data.length-1].total_points>0&&respObj.pages>respObj.page;
+                if(thisPageIsNotLastPageOfPeopleWithPoints&&limit>pageLength){//if we should keep going
+                    //this is messy but basically join the data arrays while preserving the last page's fullList property
+                    let appendArrPromise=new Promise(function(res){
+                        thisRef.pageLoader(afterPage+1,actualPagelength,limit-actualPagelength).then(function(newArr){
+                            res({
+                                data:respObj.data.concat(newArr.data),
+                                fullList:newArr.fullList
+                            });
+                        });
+                    });
+                    res(appendArrPromise);
                 }else{//last page
-                    res(data.data);
+                    res({
+                        data:respObj.data,
+                        fullList:!thisPageIsNotLastPageOfPeopleWithPoints
+                    });
                 }
             }).catch(rej);
         });
