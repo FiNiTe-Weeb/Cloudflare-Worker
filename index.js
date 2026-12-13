@@ -1,13 +1,15 @@
 import welcome from "welcome.html";
 import pointercrateLoad from "pointercrateLoad.js";
 import aredlLoad from "./aredlLoad.js";
+import { version } from "react";
 
 /**
  * @typedef {Object} Env
  */
 
 const AREDL="aredl";
-const POINTERCRATE="pointercrate";
+const POINTERCRATE_DEMONLIST="pointercrate_demonlist";
+const POINTERCRATE_RATEDPLUS="pointercrate_ratedplus";
 const allowedLists=["test",POINTERCRATE,"insaneDemonList","lowRefreshRateList",AREDL,"challengeList"];
 const allowedEvents=["initLoad","apiGetPlayer","apiSearchPlayer"];
 const allowedTargets=["score","leaderboard"];
@@ -81,6 +83,8 @@ export default {
 		console.log("Cron: "+event.cron);
 		let cronStr=event.cron;
 		let loopLimit=256;
+
+		//remove leading and trailing whitespace
 		while(cronStr[0]==" "){
 			cronStr=cronStr.substring(1);
 			if(loopLimit<=0){break;}
@@ -94,9 +98,12 @@ export default {
 		console.log("cronStr: "+cronStr);
 		switch (cronStr) {
 			case "0 0 * * *":
-				await update(env,POINTERCRATE);
+				await update(env,POINTERCRATE_DEMONLIST);
 				break;
 			case "5 0 * * *":
+				await update(env,POINTERCRATE_RATEDPLUS);
+				break;
+			case "10 0 * * *":
 				await update(env,AREDL);
 				break;
 			default:
@@ -112,26 +119,33 @@ export default {
  * @param {string} list
  */
 async function update(env,list){
-	let leaderboard=null;
+	let lbData=null;
 	console.log("Running update for "+list);
 	switch(list){
 		case AREDL:
-			leaderboard=await aredlLoad.pageLoader();
+			lbData=await aredlLoad.pageLoader();
 			break;
-		case POINTERCRATE:
-			leaderboard=await pointercrateLoad.pageLoader(0,100);
+		case POINTERCRATE_DEMONLIST:
+			lbData=await pointercrateLoad.pageLoader(0,100,undefined,"demonlist");
+			break;
+		case POINTERCRATE_RATEDPLUS:
+			lbData=await pointercrateLoad.pageLoader(0,100,undefined,"ratedplus");
 			break;
 		default:
 			console.error("update function given bad list: ",list);
 			badReq();
 	}
 	let pointsArr=[];
-	for(let i=0;i<leaderboard.length;i++){
-		pointsArr.push(list==AREDL?leaderboard[i].total_points:leaderboard[i].score);
+	for(let i=0;i<lbData.data.length;i++){
+		pointsArr.push(list==AREDL?lbData.data[i].total_points:lbData.data[i].score);
 	}
 	console.log(pointsArr.length);
-	await env.rankingsCache.put(list+"-leaderboard",JSON.stringify(leaderboard));
-	await env.rankingsCache.put(list+"-score",JSON.stringify(pointsArr));
+	let ISO8601Timestamp=(new Date()).toISOString();
+	let template=function(data){
+		return {data:data,updated:ISO8601Timestamp,version:2,fullList:lbData.fullList};
+	}
+	await env.rankingsCache.put(list+"-leaderboard",JSON.stringify(template(lbData.data)));
+	await env.rankingsCache.put(list+"-score",JSON.stringify(template(pointsArr)));
 	console.log("Finished update for "+list);
 }
 

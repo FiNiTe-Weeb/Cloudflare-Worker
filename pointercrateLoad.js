@@ -5,12 +5,12 @@ import {appendPromiseArr} from "util.js";
  * 2. score/leaderboard cache will end when they hit 0 score, but only stops at loading next page, so u might see a few trailing 0 score-entries
  */
 export default{
-    pageLoader(afterPage=0,pageLength=100,limit=Infinity){
+    pageLoader(afterPage=0,pageLength=100,limit=Infinity,list="ratedplus"){
         let url="https://pointercrate.com/api/v1/players/ranking/";
         console.log("loading page "+(afterPage+1));
         let thisRef=this;
         let fetchPromise=new Promise(function(res,rej){//todo: handle error idk
-            fetch(url+"?limit="+Math.min(pageLength,limit)+"&after="+(afterPage*pageLength)).then(function(resp){
+            fetch(url+"?limit="+Math.min(pageLength,limit)+"&after="+(afterPage*pageLength)+"&list="+list).then(function(resp){
                 if(!resp.ok){
                     return Promise.reject(resp);
                 }
