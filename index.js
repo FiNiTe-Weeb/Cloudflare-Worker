@@ -1,7 +1,6 @@
 import welcome from "welcome.html";
 import pointercrateLoad from "pointercrateLoad.js";
 import aredlLoad from "./aredlLoad.js";
-import { version } from "react";
 
 /**
  * @typedef {Object} Env
