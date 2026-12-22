@@ -20,7 +20,7 @@ export default{
                 if(thisPageIsNotLastPageOfPeopleWithPoints&&limit>pageLength){//probably not last page
                     //this is messy but basically join the data arrays while preserving the last page's fullList property
                     let appendArrPromise=new Promise(function(res){
-                        thisRef.pageLoader(afterPage+1,pageLength,limit-pageLength).then(function(newArr){
+                        thisRef.pageLoader(afterPage+1,pageLength,limit-pageLength,list).then(function(newArr){
                             res({
                                 data:respObj.concat(newArr.data),
                                 fullList:newArr.fullList
