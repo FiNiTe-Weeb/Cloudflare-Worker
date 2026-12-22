@@ -255,6 +255,8 @@ async function handleTest(request,env,ctx,splitPath){
 	//let aredlLeaderboard=await aredlLoad.pageLoader();
 	//console.log(aredlLeaderboard);
 
+	//await update(env,POINTERCRATE_DEMONLIST);
+	//await update(env,POINTERCRATE_RATEDPLUS);
 	//await update(env,AREDL);
 	return new Response(JSON.stringify({}),{
 		headers:JSON_HEADERS,
